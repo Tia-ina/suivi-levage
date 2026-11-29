@@ -3,6 +3,6 @@
 // (voir GUIDE-SAUVEGARDE-EN-LIGNE). Tant qu'elles ne sont pas remplies,
 // l'application fonctionne normalement, sans sauvegarde en ligne.
 window.TAS_CLOUD = {
-  apiKey: 'REMPLACER_PAR_VOTRE_CLE_API',
-  projectId: 'REMPLACER_PAR_VOTRE_ID_PROJET'
+  apiKey: 'AIzaSyAwL-WVK5NM_DC_eu4wwqp-YMfMScGas1c',
+  projectId: 'trafo-agrosysteme'
 };
