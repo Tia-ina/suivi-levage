@@ -70,14 +70,14 @@ let S=JSON.parse(localStorage.getItem('as')||'{"lots":[],"cur":"Ar"}'),V={lot:nu
 if(!S.lang)S.lang='fr';function mig(l){if(l.rc=='gasy'&&l.md!='tete'){l.md='tete';l.pk=0}if(l.rc=='genisse'&&l.md!='lait'){l.md='lait';l.pk=0}if(l.pk===undefined)l.pk=0;if(l.esp=='vache')l.esp='bovin';if(!l.rc)l.rc=l.esp=='poulet'?(l.md=='oeuf'?'ponte':'chair'):l.esp=='bovin'?(l.md=='lait'?'vache':'zebu'):''}
 S.lots.forEach(mig);
 const tr=k=>T[S.lang][k],sp=k=>T[S.lang].sp[k];
-const $=s=>document.querySelector(s),save=()=>localStorage.setItem('as',JSON.stringify(S)),L=()=>S.lots.find(l=>l.id==V.lot);
+const $=s=>document.querySelector(s),save=()=>{localStorage.setItem('as',JSON.stringify(S));if(window.cloudDirty)window.cloudDirty()},L=()=>S.lots.find(l=>l.id==V.lot);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f=x=>isFinite(x)?(+x).toLocaleString('fr-FR',{maximumFractionDigits:3}):'—',m=x=>f(x)+' '+esc(S.cur);
 const dt=d=>d?d.split('-').reverse().join('/'):'—',today=()=>new Date().toISOString().slice(0,10);
 const st=p=>p>0.0005?['ok',tr('profit')]:p<-0.0005?['ko',tr('loss')]:['nl',tr('nul')];
 let DP;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;if(V.lot==null)render()});addEventListener('appinstalled',()=>{DP=null;render()});
 function inst(){DP.prompt();DP.userChoice.finally(()=>{DP=null;render()})}
-const APP_V='2.0',TZ='Indian/Antananarivo',UPM='t.a.strafo@gmail.com';
+const APP_V='2.1',TZ='Indian/Antananarivo',UPM='t.a.strafo@gmail.com';
 let SK=0,SKok=false,UP=null;
 const vg=(a,b)=>{a=String(a).split('.').map(Number);b=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((a[i]||0)!=(b[i]||0))return(a[i]||0)>(b[i]||0)?1:-1}return 0};
 const mgt=ts=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(ts).reduce((a,x)=>(a[x.type]=x.value,a),{});return{d:`${p.year}-${p.month}-${p.day}`,h:`${p.hour}:${p.minute}`}};
@@ -343,4 +343,114 @@ function ainit(){try{AC=new(window.AudioContext||window.webkitAudioContext)()}ca
 /* ---------- départ ---------- */
 t0=performance.now();last=t0;ainit();raf=requestAnimationFrame(frame);
 }catch(e){try{document.getElementById('sp').remove();document.body.classList.remove('spl','spgo')}catch(_){}}})();
+</script>
+<script src="config-cloud.js"></script>
+<script>(function(){try{
+const C=window.TAS_CLOUD||{},K=String(C.apiKey||''),PID=String(C.projectId||'');
+const ON=()=>!!K&&!!PID&&!/REMPLACER|VOTRE|XXXX/i.test(K+PID);
+const A='as_acc',R='as_rev',D='as_dirty',T0='as_last',J=JSON.stringify,get=k=>localStorage.getItem(k),set=(k,v)=>localStorage.setItem(k,v);
+const TX={fr:{
+title:'Compte et sauvegarde en ligne',notcfg:'La sauvegarde en ligne n’est pas encore configurée dans cette version.',
+intro:'Connecte-toi avec ton adresse mail : tes données sont copiées en ligne pour les retrouver si tu perds ton téléphone. Tout le reste fonctionne hors ligne.',
+email:'Adresse mail',pw:'Mot de passe (8 caractères minimum)',login:'Se connecter',signup:'Créer un compte',forgot:'Mot de passe oublié ?',
+connected:'Connecté :',last:'Dernière sauvegarde :',never:'jamais',pending:'Modifications à sauvegarder',uptodate:'Données à jour en ligne',offline:'Hors ligne : sauvegarde dès le retour d’Internet.',busy:'Synchronisation…',
+saveNow:'☁️ Sauvegarder maintenant',restore:'📥 Restaurer depuis le cloud',logout:'Se déconnecter',delAll:'🗑️ Supprimer mon compte et mes données en ligne',
+conf_title:'Les données diffèrent',conf_txt:'Cet appareil et le cloud contiennent des modifications différentes. Que faire ?',merge:'Fusionner (recommandé)',keepLocal:'Garder cet appareil',keepCloud:'Garder le cloud',cancel:'Annuler',
+confRestore:'Remplacer les données de cet appareil par celles du cloud ?',confLogout:'Se déconnecter ? Les données restent sur cet appareil.',confDel:'Supprimer définitivement ton compte et toutes tes données en ligne ? Les données de cet appareil sont conservées.',
+okLogin:'Connecté.',okSignup:'Compte créé. Un mail de confirmation a été envoyé.',okReset:'Mail de réinitialisation envoyé.',okSaved:'Sauvegardé en ligne.',okRestored:'Données restaurées.',okDeleted:'Compte et données en ligne supprimés.',
+errNet:'Connexion impossible. Réessaie avec Internet.',errBig:'Données trop volumineuses pour la sauvegarde en ligne. Utilise l’export en fichier.',errRules:'Accès refusé ou base de données absente : vérifie Firestore (voir le guide).',errSess:'Session expirée. Reconnecte-toi puis réessaie.',errEmail:'Adresse mail invalide.',errPw:'Mot de passe trop court (8 caractères minimum).',errBad:'Mail ou mot de passe incorrect.',errExists:'Cette adresse a déjà un compte. Connecte-toi.',errMany:'Trop d’essais. Réessaie plus tard.',errOther:'Erreur : ',noCloud:'Aucune sauvegarde en ligne trouvée.',chipTip:'Sauvegarde en ligne'},
+mg:{
+title:'Kaonty sy tahiry an-tserasera',notcfg:'Tsy mbola voalamina ao amin’ity dikan-tsary ity ny tahiry an-tserasera.',
+intro:'Midira amin’ny adiresy mailakao: ho voadika an-tserasera ny angonao mba hahitana azy raha very ny findainao. Mandeha tsy misy aterineto ny zavatra rehetra hafa.',
+email:'Adiresy mailaka',pw:'Teny miafina (8 litera farafahakeliny)',login:'Hiditra',signup:'Hamorona kaonty',forgot:'Adino ny teny miafina ?',
+connected:'Mifandray :',last:'Tahiry farany :',never:'mbola tsy nisy',pending:'Misy fanovana tsy mbola voatahiry',uptodate:'Efa vaovao ny angona an-tserasera',offline:'Tsy misy aterineto : hotehirizina rehefa miverina.',busy:'Mampitovy…',
+saveNow:'☁️ Tehirizina izao',restore:'📥 Averina avy amin’ny tahiry an-tserasera',logout:'Hivoaka',delAll:'🗑️ Fafana ny kaonty sy ny angona an-tserasera',
+conf_title:'Tsy mitovy ny angona',conf_txt:'Samy misy fanovana tsy mitovy ity finday ity sy ny tahiry an-tserasera. Inona no atao ?',merge:'Atambatra (soso-kevitra)',keepLocal:'Tazomy ity finday ity',keepCloud:'Tazomy ny an-tserasera',cancel:'Foano',
+confRestore:'Soloina ny angon’ity finday ity amin’ny avy amin’ny tahiry an-tserasera ?',confLogout:'Hivoaka ? Mijanona amin’ity finday ity ny angona.',confDel:'Fafana tanteraka ny kaontinao sy ny angonao rehetra an-tserasera ? Tazonina ny angon’ity finday ity.',
+okLogin:'Mifandray.',okSignup:'Voasoratra ny kaonty. Nisy mailaka fanamafisana nalefa.',okReset:'Nalefa ny mailaka fanovana teny miafina.',okSaved:'Voatahiry an-tserasera.',okRestored:'Naverina ny angona.',okDeleted:'Voafafa ny kaonty sy ny angona an-tserasera.',
+errNet:'Tsy afaka mifandray. Andramo indray rehefa misy aterineto.',errBig:'Be loatra ny angona. Mampiasà ny export an-drakitra.',errRules:'Nolavina na tsy misy ny angon-drakitra : jereo ny Firestore (jereo ny torolalana).',errSess:'Tapitra ny fidirana. Midira indray dia andramo.',errEmail:'Tsy mety ny adiresy mailaka.',errPw:'Fohy loatra ny teny miafina (8 litera farafahakeliny).',errBad:'Diso ny mailaka na ny teny miafina.',errExists:'Efa misy kaonty ity adiresy ity. Midira.',errMany:'Be loatra ny fanandramana. Andramo any aoriana.',errOther:'Hadisoana : ',noCloud:'Tsy hita ny tahiry an-tserasera.',chipTip:'Tahiry an-tserasera'}};
+const q=k=>((TX[S.lang]||TX.fr)[k])||TX.fr[k]||k;
+let acc=null;try{acc=JSON.parse(get(A)||'null')}catch(e){}
+const st={busy:0,msg:'',err:'',email:acc?acc.email:'',pw:''};
+const er=(c)=>Object.assign(new Error(c),{code:c});
+async function api(url,o){const ct=new AbortController(),to=setTimeout(()=>ct.abort(),20000);try{const r=await fetch(url,Object.assign({},o,{signal:ct.signal}));let j=null;try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}}catch(e){throw er('net')}finally{clearTimeout(to)}}
+const IT='https://identitytoolkit.googleapis.com/v1/accounts:';
+async function authCall(ep,body){const r=await api(IT+ep+'?key='+encodeURIComponent(K),{method:'POST',headers:{'Content-Type':'application/json'},body:J(body)});if(!r.ok){const m=(r.j&&r.j.error&&r.j.error.message)||'';throw er((m.split(' ')[0])||('http'+r.status))}return r.j}
+async function tok(){if(!acc)throw er('sess');if(acc.exp-Date.now()>60000)return acc.id;
+ const r=await api('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(K),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(acc.refresh)});
+ if(!r.ok){const m=(r.j&&r.j.error&&r.j.error.message)||'';if(/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED/.test(m)){acc=null;localStorage.removeItem(A)}throw er('sess')}
+ acc.id=r.j.id_token;acc.refresh=r.j.refresh_token||acc.refresh;acc.exp=Date.now()+(+r.j.expires_in||3600)*1000;set(A,J(acc));return acc.id}
+const base=()=>'https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(PID)+'/databases/(default)/documents/users/'+encodeURIComponent(acc.uid);
+async function fs(method,qs,body){const t=await tok();const r=await api(base()+(qs||''),{method,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:body?J(body):undefined});if(r.status==403||r.status==401)throw er('rules');return r}
+const dev=()=>{const u=navigator.userAgent||'';return/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iOS':'Web'};
+async function remote(){const r=await fs('GET');if(r.status==404)return null;if(!r.ok)throw er('http'+r.status);const f=(r.j&&r.j.fields)||{};let data;try{data=JSON.parse(f.data.stringValue)}catch(e){throw er('baddata')}return{rev:r.j.updateTime,data,at:f.savedAt?+f.savedAt.integerValue:0}}
+async function push(pre){const js=J(S);if(js.length>800000)throw er('big');
+ const qs='?updateMask.fieldPaths=data&updateMask.fieldPaths=savedAt&updateMask.fieldPaths=device&'+(pre?'currentDocument.updateTime='+encodeURIComponent(pre):'currentDocument.exists=false');
+ const r=await fs('PATCH',qs,{fields:{data:{stringValue:js},savedAt:{integerValue:String(Date.now())},device:{stringValue:dev()}}});
+ if(r.status==409||(r.status==400&&/PRECONDITION|ALREADY_EXISTS/i.test(J(r.j||{}))))throw er('conf');
+ if(!r.ok)throw er('http'+r.status);
+ set(R,r.j.updateTime);set(D,'0');set(T0,String(Date.now()))}
+function pull(rem){const lang=S.lang;Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,rem.data);if(!Array.isArray(S.lots))S.lots=[];if(!S.cur)S.cur='Ar';S.lang=lang||S.lang||'fr';
+ localStorage.setItem('as',J(S));set(R,rem.rev);set(D,'0');set(T0,String(Date.now()));V.lot=null;V.tab='s';render()}
+function merge(rd){const ids=new Set(S.lots.map(l=>l.id));(rd.lots||[]).forEach(l=>{if(!ids.has(l.id))S.lots.push(l)});save();render()}
+function ask(){return new Promise(res=>{const d=document.createElement('div');d.id='cmod';d.innerHTML='<div class=cbox><b>'+q('conf_title')+'</b><p>'+q('conf_txt')+'</p><button class=btn data-c=merge>'+q('merge')+'</button><button class="btn b2" data-c=local>'+q('keepLocal')+'</button><button class="btn b2" data-c=cloud>'+q('keepCloud')+'</button><button class="btn b2" data-c=cancel>'+q('cancel')+'</button></div>';d.onclick=e=>{const c=e.target&&e.target.getAttribute&&e.target.getAttribute('data-c');if(c){d.remove();res(c)}};document.body.appendChild(d)})}
+let tmr=0,retry=0,lastTry=0;
+async function cSync(manual){
+ if(!acc||!ON())return;
+ if(document.getElementById('sp')){setTimeout(()=>cSync(manual),2000);return}
+ if(st.busy)return;
+ if(!navigator.onLine){if(manual){st.err=q('errNet');ui()}return}
+ st.busy=1;st.err='';st.msg='';lastTry=Date.now();ui();
+ try{const rem=await remote(),rev=get(R)||'',dirty=get(D)==='1';
+  if(!rem)await push(null);
+  else if(rem.rev===rev){if(dirty)await push(rev)}
+  else if(!dirty)pull(rem);
+  else{const c=await ask();if(c=='merge'){merge(rem.data);await push(rem.rev)}else if(c=='local')await push(rem.rev);else if(c=='cloud')pull(rem);else{st.busy=0;ui();return}}
+  if(manual)st.msg=q('okSaved');retry=0}
+ catch(e){if(e.code=='conf'&&retry<2){retry++;st.busy=0;return cSync(manual)}st.err=(e.code=='net'&&!manual)?'':em(e)}
+ st.busy=0;ui()}
+function em(e){const c=(e&&e.code)||'';
+ if(c=='net')return q('errNet');
+ if(c=='EMAIL_EXISTS')return q('errExists');
+ if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|USER_NOT_FOUND/.test(c))return q('errBad');
+ if(/INVALID_EMAIL|MISSING_EMAIL/.test(c))return q('errEmail');
+ if(/WEAK_PASSWORD/.test(c))return q('errPw');
+ if(/TOO_MANY/.test(c))return q('errMany');
+ if(c=='big')return q('errBig');
+ if(c=='rules'||c=='http404')return q('errRules');
+ if(c=='sess'||/CREDENTIAL_TOO_OLD|TOKEN_EXPIRED/.test(c))return q('errSess');
+ return q('errOther')+c}
+async function run(fn){st.busy=1;st.err='';st.msg='';ui();try{await fn()}catch(e){st.err=em(e)}st.busy=0;ui()}
+const fail=k=>{st.err=q(k);st.msg='';ui()},okMail=m=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m);
+async function enter(kind){const email=(st.email||'').trim();if(!okMail(email))return fail('errEmail');if((st.pw||'').length<8)return fail('errPw');
+ await run(async()=>{const j=await authCall(kind,{email,password:st.pw,returnSecureToken:true});
+  acc={email:j.email||email,uid:j.localId,refresh:j.refreshToken,id:j.idToken,exp:Date.now()+(+j.expiresIn||3600)*1000};set(A,J(acc));set(R,'');set(D,S.lots&&S.lots.length?'1':'0');st.pw='';
+  if(kind=='signUp'){try{await authCall('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:acc.id})}catch(e){}}
+  st.msg=q(kind=='signUp'?'okSignup':'okLogin')});
+ if(acc)setTimeout(()=>cSync(1),300)}
+async function reset(){const email=(st.email||'').trim();if(!okMail(email))return fail('errEmail');await run(async()=>{await authCall('sendOobCode',{requestType:'PASSWORD_RESET',email});st.msg=q('okReset')})}
+async function restore(){if(!acc||!confirm(q('confRestore')))return;await run(async()=>{const rem=await remote();if(!rem){st.err=q('noCloud');return}pull(rem);st.msg=q('okRestored')})}
+function out(){if(!acc||!confirm(q('confLogout')))return;acc=null;localStorage.removeItem(A);set(R,'');st.msg='';st.err='';ui()}
+async function del(){if(!acc||!confirm(q('confDel')))return;await run(async()=>{const r=await fs('DELETE');if(!r.ok&&r.status!=404)throw er('http'+r.status);await authCall('delete',{idToken:await tok()});acc=null;localStorage.removeItem(A);set(R,'');set(D,'1');st.msg=q('okDeleted')})}
+const msgs=()=>(st.err?'<p class=cs style="color:var(--rd);font-weight:600">'+esc(st.err)+'</p>':'')+(st.msg?'<p class=cs style="color:var(--g2);font-weight:600">'+esc(st.msg)+'</p>':'');
+function section(){let h='<h3>☁️ '+q('title')+'</h3>';if(!ON())return h+'<p class=cs>'+q('notcfg')+'</p>';
+ if(acc){const dirty=get(D)==='1',last=get(T0),dis=st.busy?' disabled':'';
+  h+='<p class=cs><b>'+q('connected')+'</b> '+esc(acc.email)+'</p><p class=cs>'+q('last')+' '+(last?new Date(+last).toLocaleString('fr-FR'):q('never'))+'</p><p class=cs>'+(st.busy?q('busy'):!navigator.onLine?q('offline'):dirty?q('pending'):q('uptodate'))+'</p>'+msgs()+
+  '<button class=btn onclick="cloud.sync(1)"'+dis+'>'+q('saveNow')+'</button><button class="btn b2" style="margin-top:8px" onclick="cloud.restore()"'+dis+'>'+q('restore')+'</button><button class="btn b2" style="margin-top:8px" onclick="cloud.out()">'+q('logout')+'</button><button class="btn b2" style="margin-top:8px;color:var(--rd)" onclick="cloud.del()"'+dis+'>'+q('delAll')+'</button>'}
+ else{const dis=st.busy?' disabled':'';
+  h+='<p class=cs>'+q('intro')+'</p><label>'+q('email')+'</label><input type=email autocomplete=email value="'+esc(st.email)+'" oninput="cloud.em(this.value)"><label>'+q('pw')+'</label><input type=password autocomplete=current-password value="'+esc(st.pw)+'" oninput="cloud.pw(this.value)">'+msgs()+
+  '<div class=g2 style="margin-top:8px"><button class=btn onclick="cloud.enter(\'signInWithPassword\')"'+dis+'>'+q('login')+'</button><button class="btn b2" onclick="cloud.enter(\'signUp\')"'+dis+'>'+q('signup')+'</button></div><button class="btn b2" style="margin-top:8px" onclick="cloud.reset()"'+dis+'>'+q('forgot')+'</button>'}
+ return h}
+function chip(){const lg=$('#hd .lg');if(!lg)return;let b=$('#cchip');if(!b){b=document.createElement('button');b.id='cchip';b.onclick=()=>{dr(1);setTimeout(()=>{const e=$('#cld');if(e)e.scrollIntoView()},60)};lg.insertBefore(b,lg.firstChild)}
+ if(!ON()||!acc){b.textContent='☁️';b.style.opacity='.55'}else{b.style.opacity='1';b.textContent=st.busy?'🔄':!navigator.onLine?'☁️⚠️':get(D)==='1'?'☁️⏳':'☁️✅'}b.title=q('chipTip')}
+function ui(){chip();const e=$('#cld');if(e&&$('#ov').classList.contains('on'))e.innerHTML=section()}
+const _dw=drawer;drawer=function(){const h=_dw(),m='<h3>🧰',i=h.indexOf(m),s='<div id=cld>'+section()+'</div>';return i<0?h+s:h.slice(0,i)+s+h.slice(i)};
+const _rd=render;render=function(){_rd.apply(this,arguments);chip()};
+window.cloudDirty=()=>{set(D,'1');if(acc&&ON()){clearTimeout(tmr);tmr=setTimeout(()=>cSync(0),4000)}ui()};
+window.cloud={sync:cSync,enter,reset,restore,out,del,em:v=>{st.email=v},pw:v=>{st.pw=v}};
+const sty=document.createElement('style');sty.textContent='.cs{font-size:13px;margin:6px 0}#cchip{font-size:17px!important}#cmod{position:fixed;inset:0;background:#000a;z-index:100001;display:flex;align-items:center;justify-content:center;padding:18px}.cbox{background:#fff;border-radius:14px;padding:16px;max-width:380px;width:100%}.cbox .btn{margin-top:8px}.cbox p{font-size:14px}';document.head.appendChild(sty);
+addEventListener('online',()=>{ui();cSync(0)});addEventListener('offline',ui);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&acc&&Date.now()-lastTry>60000)cSync(0)});
+chip();if(acc)cSync(0);
+}catch(e){try{console.error('cloud',e)}catch(_){}}})();
 </script></body></html>
