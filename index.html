@@ -70,14 +70,14 @@ let S=JSON.parse(localStorage.getItem('as')||'{"lots":[],"cur":"Ar"}'),V={lot:nu
 if(!S.lang)S.lang='fr';function mig(l){if(l.rc=='gasy'&&l.md!='tete'){l.md='tete';l.pk=0}if(l.rc=='genisse'&&l.md!='lait'){l.md='lait';l.pk=0}if(l.pk===undefined)l.pk=0;if(l.esp=='vache')l.esp='bovin';if(!l.rc)l.rc=l.esp=='poulet'?(l.md=='oeuf'?'ponte':'chair'):l.esp=='bovin'?(l.md=='lait'?'vache':'zebu'):''}
 S.lots.forEach(mig);
 const tr=k=>T[S.lang][k],sp=k=>T[S.lang].sp[k];
-const $=s=>document.querySelector(s),save=()=>{localStorage.setItem('as',JSON.stringify(S));if(window.cloudDirty)window.cloudDirty()},L=()=>S.lots.find(l=>l.id==V.lot);
+const $=s=>document.querySelector(s),save=()=>{if(window.cloudRO)return;localStorage.setItem('as',JSON.stringify(S));if(window.cloudDirty)window.cloudDirty()},L=()=>S.lots.find(l=>l.id==V.lot);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f=x=>isFinite(x)?(+x).toLocaleString('fr-FR',{maximumFractionDigits:3}):'—',m=x=>f(x)+' '+esc(S.cur);
 const dt=d=>d?d.split('-').reverse().join('/'):'—',today=()=>new Date().toISOString().slice(0,10);
 const st=p=>p>0.0005?['ok',tr('profit')]:p<-0.0005?['ko',tr('loss')]:['nl',tr('nul')];
 let DP;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;if(V.lot==null)render()});addEventListener('appinstalled',()=>{DP=null;render()});
 function inst(){DP.prompt();DP.userChoice.finally(()=>{DP=null;render()})}
-const APP_V='2.1',TZ='Indian/Antananarivo',UPM='t.a.strafo@gmail.com';
+const APP_V='2.2',TZ='Indian/Antananarivo',UPM='t.a.strafo@gmail.com';
 let SK=0,SKok=false,UP=null;
 const vg=(a,b)=>{a=String(a).split('.').map(Number);b=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((a[i]||0)!=(b[i]||0))return(a[i]||0)>(b[i]||0)?1:-1}return 0};
 const mgt=ts=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(ts).reduce((a,x)=>(a[x.type]=x.value,a),{});return{d:`${p.year}-${p.month}-${p.day}`,h:`${p.hour}:${p.minute}`}};
@@ -348,7 +348,7 @@ t0=performance.now();last=t0;ainit();raf=requestAnimationFrame(frame);
 <script>(function(){try{
 const C=window.TAS_CLOUD||{},K=String(C.apiKey||''),PID=String(C.projectId||'');
 const ON=()=>!!K&&!!PID&&!/REMPLACER|VOTRE|XXXX/i.test(K+PID);
-const A='as_acc',R='as_rev',D='as_dirty',T0='as_last',J=JSON.stringify,get=k=>localStorage.getItem(k),set=(k,v)=>localStorage.setItem(k,v);
+const A='as_acc',R='as_rev',D='as_dirty',T0='as_last',GID='as_gid',GRP='as_grp',GD='as_gd',GN='as_gn',GT='as_gt',RV='as_recv',SN='as_seen',RT='as_rt',J=JSON.stringify,get=k=>localStorage.getItem(k),set=(k,v)=>localStorage.setItem(k,v);
 const TX={fr:{
 title:'Compte et sauvegarde en ligne',notcfg:'La sauvegarde en ligne n’est pas encore configurée dans cette version.',
 intro:'Connecte-toi avec ton adresse mail : tes données sont copiées en ligne pour les retrouver si tu perds ton téléphone. Tout le reste fonctionne hors ligne.',
@@ -358,7 +358,7 @@ saveNow:'☁️ Sauvegarder maintenant',restore:'📥 Restaurer depuis le cloud'
 conf_title:'Les données diffèrent',conf_txt:'Cet appareil et le cloud contiennent des modifications différentes. Que faire ?',merge:'Fusionner (recommandé)',keepLocal:'Garder cet appareil',keepCloud:'Garder le cloud',cancel:'Annuler',
 confRestore:'Remplacer les données de cet appareil par celles du cloud ?',confLogout:'Se déconnecter ? Les données restent sur cet appareil.',confDel:'Supprimer définitivement ton compte et toutes tes données en ligne ? Les données de cet appareil sont conservées.',
 okLogin:'Connecté.',okSignup:'Compte créé. Un mail de confirmation a été envoyé.',okReset:'Mail de réinitialisation envoyé.',okSaved:'Sauvegardé en ligne.',okRestored:'Données restaurées.',okDeleted:'Compte et données en ligne supprimés.',
-errNet:'Connexion impossible. Réessaie avec Internet.',errBig:'Données trop volumineuses pour la sauvegarde en ligne. Utilise l’export en fichier.',errRules:'Accès refusé ou base de données absente : vérifie Firestore (voir le guide).',errSess:'Session expirée. Reconnecte-toi puis réessaie.',errEmail:'Adresse mail invalide.',errPw:'Mot de passe trop court (8 caractères minimum).',errBad:'Mail ou mot de passe incorrect.',errExists:'Cette adresse a déjà un compte. Connecte-toi.',errMany:'Trop d’essais. Réessaie plus tard.',errOther:'Erreur : ',noCloud:'Aucune sauvegarde en ligne trouvée.',chipTip:'Sauvegarde en ligne'},
+errNet:'Connexion impossible. Réessaie avec Internet.',errBig:'Données trop volumineuses pour la sauvegarde en ligne. Utilise l’export en fichier.',errRules:'Accès refusé ou base de données absente : vérifie Firestore (voir le guide).',errSess:'Session expirée. Reconnecte-toi puis réessaie.',errEmail:'Adresse mail invalide.',errPw:'Mot de passe trop court (8 caractères minimum).',errBad:'Mail ou mot de passe incorrect.',errExists:'Cette adresse a déjà un compte. Connecte-toi.',errMany:'Trop d’essais. Réessaie plus tard.',errOther:'Erreur : ',noCloud:'Aucune sauvegarde en ligne trouvée.',chipTip:'Sauvegarde en ligne',gTitle:'Groupe récepteur et collecteurs',gIntro:'Récepteur : reçoit automatiquement les données de plusieurs collecteurs. Collecteur : envoie automatiquement ses données à un récepteur dès qu’Internet est disponible.',gBecomeRecv:'📥 Devenir récepteur',gJoinTitle:'Ou rejoindre un récepteur (devenir collecteur)',gCode:'Code du récepteur',gName:'Nom de ce collecteur (ex : Ferme Nord)',gJoin:'📤 Rejoindre le groupe',gCollOn:'Ce compte est un collecteur : ses données sont envoyées automatiquement au récepteur dès qu’il y a Internet.',gLastSend:'Dernier envoi au récepteur :',gLeave:'Quitter le groupe',gRecvOn:'Ce compte est le récepteur : les données des collecteurs arrivent automatiquement.',gYourCode:'Code à donner aux collecteurs :',gCopy:'📋 Copier / partager le code',gNewCode:'Nouveau code',gCollectors:'Collecteurs',gNone:'Aucun collecteur pour le moment.',gView:'👁️ Consulter',gRemove:'Retirer',gNew:'nouveau',gLots:'lots',gLastRecv:'Dernière vérification :',gPollNow:'🔄 Vérifier maintenant',gExport:'Exporter toutes les données (.json)',gClose:'Fermer le groupe',gShare:'Code T.A.S pour rejoindre mon groupe :',confLeave:'Quitter le groupe ? Le récepteur ne recevra plus tes données et ta copie chez lui sera supprimée.',confRemove:'Retirer ce collecteur ? Sa copie chez le récepteur sera supprimée.',confClose:'Fermer le groupe ? Tous les collecteurs seront retirés et leurs copies supprimées.',confNewCode:'Créer un nouveau code ? L’ancien code ne fonctionnera plus pour de nouveaux collecteurs.',okJoined:'Groupe rejoint. Tes données seront envoyées automatiquement.',okGroup:'Groupe créé. Donne le code aux collecteurs.',okLeft:'Groupe quitté.',okRemoved:'Collecteur retiré.',okClosed:'Groupe fermé.',okCode:'Nouveau code créé.',okCopied:'Code copié.',errCode:'Code invalide (16 caractères).',errCodeRules:'Code invalide, ou règles Firestore non mises à jour (voir le guide).',errRemoved:'Le récepteur t’a retiré du groupe.',errRulesG:'Accès refusé : mets à jour les règles Firestore (voir le guide).',roRO:'lecture seule',roBack:'Retour'},
 mg:{
 title:'Kaonty sy tahiry an-tserasera',notcfg:'Tsy mbola voalamina ao amin’ity dikan-tsary ity ny tahiry an-tserasera.',
 intro:'Midira amin’ny adiresy mailakao: ho voadika an-tserasera ny angonao mba hahitana azy raha very ny findainao. Mandeha tsy misy aterineto ny zavatra rehetra hafa.',
@@ -368,7 +368,7 @@ saveNow:'☁️ Tehirizina izao',restore:'📥 Averina avy amin’ny tahiry an-t
 conf_title:'Tsy mitovy ny angona',conf_txt:'Samy misy fanovana tsy mitovy ity finday ity sy ny tahiry an-tserasera. Inona no atao ?',merge:'Atambatra (soso-kevitra)',keepLocal:'Tazomy ity finday ity',keepCloud:'Tazomy ny an-tserasera',cancel:'Foano',
 confRestore:'Soloina ny angon’ity finday ity amin’ny avy amin’ny tahiry an-tserasera ?',confLogout:'Hivoaka ? Mijanona amin’ity finday ity ny angona.',confDel:'Fafana tanteraka ny kaontinao sy ny angonao rehetra an-tserasera ? Tazonina ny angon’ity finday ity.',
 okLogin:'Mifandray.',okSignup:'Voasoratra ny kaonty. Nisy mailaka fanamafisana nalefa.',okReset:'Nalefa ny mailaka fanovana teny miafina.',okSaved:'Voatahiry an-tserasera.',okRestored:'Naverina ny angona.',okDeleted:'Voafafa ny kaonty sy ny angona an-tserasera.',
-errNet:'Tsy afaka mifandray. Andramo indray rehefa misy aterineto.',errBig:'Be loatra ny angona. Mampiasà ny export an-drakitra.',errRules:'Nolavina na tsy misy ny angon-drakitra : jereo ny Firestore (jereo ny torolalana).',errSess:'Tapitra ny fidirana. Midira indray dia andramo.',errEmail:'Tsy mety ny adiresy mailaka.',errPw:'Fohy loatra ny teny miafina (8 litera farafahakeliny).',errBad:'Diso ny mailaka na ny teny miafina.',errExists:'Efa misy kaonty ity adiresy ity. Midira.',errMany:'Be loatra ny fanandramana. Andramo any aoriana.',errOther:'Hadisoana : ',noCloud:'Tsy hita ny tahiry an-tserasera.',chipTip:'Tahiry an-tserasera'}};
+errNet:'Tsy afaka mifandray. Andramo indray rehefa misy aterineto.',errBig:'Be loatra ny angona. Mampiasà ny export an-drakitra.',errRules:'Nolavina na tsy misy ny angon-drakitra : jereo ny Firestore (jereo ny torolalana).',errSess:'Tapitra ny fidirana. Midira indray dia andramo.',errEmail:'Tsy mety ny adiresy mailaka.',errPw:'Fohy loatra ny teny miafina (8 litera farafahakeliny).',errBad:'Diso ny mailaka na ny teny miafina.',errExists:'Efa misy kaonty ity adiresy ity. Midira.',errMany:'Be loatra ny fanandramana. Andramo any aoriana.',errOther:'Hadisoana : ',noCloud:'Tsy hita ny tahiry an-tserasera.',chipTip:'Tahiry an-tserasera',gTitle:'Vondrona mpandray sy mpanangona',gIntro:'Mpandray : mandray ho azy ny angon’ny mpanangona maromaro. Mpanangona : mandefa ho azy ny angony any amin’ny mpandray raha misy aterineto.',gBecomeRecv:'📥 Ho mpandray',gJoinTitle:'Na hiditra amin’ny mpandray (ho mpanangona)',gCode:'Kaody an’ny mpandray',gName:'Anaran’ity mpanangona ity (oh : Toeram-pambolena Avaratra)',gJoin:'📤 Hiditra amin’ny vondrona',gCollOn:'Mpanangona ity kaonty ity : alefa ho azy any amin’ny mpandray ny angony raha misy aterineto.',gLastSend:'Fandefasana farany :',gLeave:'Hiala amin’ny vondrona',gRecvOn:'Mpandray ity kaonty ity : tonga ho azy ny angon’ny mpanangona.',gYourCode:'Kaody omena ny mpanangona :',gCopy:'📋 Adikao / zarao ny kaody',gNewCode:'Kaody vaovao',gCollectors:'Mpanangona',gNone:'Mbola tsy misy mpanangona.',gView:'👁️ Jereo',gRemove:'Esory',gNew:'vaovao',gLots:'andiany',gLastRecv:'Fanamarinana farany :',gPollNow:'🔄 Hamarino izao',gExport:'Alefa ny angona rehetra (.json)',gClose:'Hamono ny vondrona',gShare:'Kaody T.A.S hidirana amin’ny vondronako :',confLeave:'Hiala amin’ny vondrona ? Tsy handray ny angonao intsony ny mpandray ary hofafana ny kopianao.',confRemove:'Esorina ity mpanangona ity ? Hofafana ny kopiany.',confClose:'Hamono ny vondrona ? Hesorina ny mpanangona rehetra ary hofafana ny kopiany.',confNewCode:'Hamorona kaody vaovao ? Tsy hampiasaina intsony ny taloha ho an’ny mpanangona vaovao.',okJoined:'Tafiditra. Alefa ho azy ny angonao.',okGroup:'Voaforona ny vondrona. Omeo ny kaody ny mpanangona.',okLeft:'Niala tamin’ny vondrona.',okRemoved:'Voaesotra ny mpanangona.',okClosed:'Voatongilana ny vondrona.',okCode:'Voaforona ny kaody vaovao.',okCopied:'Voadika ny kaody.',errCode:'Tsy mety ny kaody (litera 16).',errCodeRules:'Tsy mety ny kaody, na tsy mbola novaina ny fitsipik’i Firestore (jereo ny torolalana).',errRemoved:'Nesorin’ny mpandray hiala tamin’ny vondrona ianao.',errRulesG:'Nolavina : havaozy ny fitsipik’i Firestore (jereo ny torolalana).',roRO:'jerena fotsiny',roBack:'Hiverina'}};
 const q=k=>((TX[S.lang]||TX.fr)[k])||TX.fr[k]||k;
 let acc=null;try{acc=JSON.parse(get(A)||'null')}catch(e){}
 const st={busy:0,msg:'',err:'',email:acc?acc.email:'',pw:''};
@@ -380,10 +380,11 @@ async function tok(){if(!acc)throw er('sess');if(acc.exp-Date.now()>60000)return
  const r=await api('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(K),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(acc.refresh)});
  if(!r.ok){const m=(r.j&&r.j.error&&r.j.error.message)||'';if(/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED/.test(m)){acc=null;localStorage.removeItem(A)}throw er('sess')}
  acc.id=r.j.id_token;acc.refresh=r.j.refresh_token||acc.refresh;acc.exp=Date.now()+(+r.j.expires_in||3600)*1000;set(A,J(acc));return acc.id}
-const base=()=>'https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(PID)+'/databases/(default)/documents/users/'+encodeURIComponent(acc.uid);
-async function fs(method,qs,body){const t=await tok();const r=await api(base()+(qs||''),{method,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:body?J(body):undefined});if(r.status==403||r.status==401)throw er('rules');return r}
+const DB='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(PID)+'/databases/(default)/documents';
+async function fsp(method,path,qs,body,soft){const t=await tok();const r=await api(DB+path+(qs||''),{method,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:body?J(body):undefined});if(!soft&&(r.status==403||r.status==401))throw er('rules');return r}
+const fs=(m,qs,b)=>fsp(m,'/users/'+acc.uid,qs,b);
 const dev=()=>{const u=navigator.userAgent||'';return/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iOS':'Web'};
-async function remote(){const r=await fs('GET');if(r.status==404)return null;if(!r.ok)throw er('http'+r.status);const f=(r.j&&r.j.fields)||{};let data;try{data=JSON.parse(f.data.stringValue)}catch(e){throw er('baddata')}return{rev:r.j.updateTime,data,at:f.savedAt?+f.savedAt.integerValue:0}}
+async function remote(){const r=await fs('GET');if(r.status==404)return null;if(!r.ok)throw er('http'+r.status);const f=(r.j&&r.j.fields)||{};let data=null;if(f.data){try{data=JSON.parse(f.data.stringValue)}catch(e){throw er('baddata')}}return{rev:r.j.updateTime,data,at:f.savedAt?+f.savedAt.integerValue:0}}
 async function push(pre){const js=J(S);if(js.length>800000)throw er('big');
  const qs='?updateMask.fieldPaths=data&updateMask.fieldPaths=savedAt&updateMask.fieldPaths=device&'+(pre?'currentDocument.updateTime='+encodeURIComponent(pre):'currentDocument.exists=false');
  const r=await fs('PATCH',qs,{fields:{data:{stringValue:js},savedAt:{integerValue:String(Date.now())},device:{stringValue:dev()}}});
@@ -391,23 +392,25 @@ async function push(pre){const js=J(S);if(js.length>800000)throw er('big');
  if(!r.ok)throw er('http'+r.status);
  set(R,r.j.updateTime);set(D,'0');set(T0,String(Date.now()))}
 function pull(rem){const lang=S.lang;Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,rem.data);if(!Array.isArray(S.lots))S.lots=[];if(!S.cur)S.cur='Ar';S.lang=lang||S.lang||'fr';
- localStorage.setItem('as',J(S));set(R,rem.rev);set(D,'0');set(T0,String(Date.now()));V.lot=null;V.tab='s';render()}
+ localStorage.setItem('as',J(S));if(get(GRP))set(GD,'1');set(R,rem.rev);set(D,'0');set(T0,String(Date.now()));V.lot=null;V.tab='s';render()}
 function merge(rd){const ids=new Set(S.lots.map(l=>l.id));(rd.lots||[]).forEach(l=>{if(!ids.has(l.id))S.lots.push(l)});save();render()}
 function ask(){return new Promise(res=>{const d=document.createElement('div');d.id='cmod';d.innerHTML='<div class=cbox><b>'+q('conf_title')+'</b><p>'+q('conf_txt')+'</p><button class=btn data-c=merge>'+q('merge')+'</button><button class="btn b2" data-c=local>'+q('keepLocal')+'</button><button class="btn b2" data-c=cloud>'+q('keepCloud')+'</button><button class="btn b2" data-c=cancel>'+q('cancel')+'</button></div>';d.onclick=e=>{const c=e.target&&e.target.getAttribute&&e.target.getAttribute('data-c');if(c){d.remove();res(c)}};document.body.appendChild(d)})}
 let tmr=0,retry=0,lastTry=0;
 async function cSync(manual){
- if(!acc||!ON())return;
+ if(!acc||!ON()||window.cloudRO)return;
  if(document.getElementById('sp')){setTimeout(()=>cSync(manual),2000);return}
  if(st.busy)return;
  if(!navigator.onLine){if(manual){st.err=q('errNet');ui()}return}
  st.busy=1;st.err='';st.msg='';lastTry=Date.now();ui();
  try{const rem=await remote(),rev=get(R)||'',dirty=get(D)==='1';
   if(!rem)await push(null);
+  else if(!rem.data)await push(rem.rev);
   else if(rem.rev===rev){if(dirty)await push(rev)}
   else if(!dirty)pull(rem);
   else{const c=await ask();if(c=='merge'){merge(rem.data);await push(rem.rev)}else if(c=='local')await push(rem.rev);else if(c=='cloud')pull(rem);else{st.busy=0;ui();return}}
   if(manual)st.msg=q('okSaved');retry=0}
- catch(e){if(e.code=='conf'&&retry<2){retry++;st.busy=0;return cSync(manual)}st.err=(e.code=='net'&&!manual)?'':em(e)}
+ catch(e){if(e.code=='conf'&&retry<2){retry++;st.busy=0;return cSync(manual)}st.err=(e.code=='net'&&!manual)?'':em(e);st.busy=0;ui();return}
+ try{await gSync(manual)}catch(e){st.err=(e.code=='net'&&!manual)?'':em(e)}
  st.busy=0;ui()}
 function em(e){const c=(e&&e.code)||'';
  if(c=='net')return q('errNet');
@@ -416,7 +419,7 @@ function em(e){const c=(e&&e.code)||'';
  if(/INVALID_EMAIL|MISSING_EMAIL/.test(c))return q('errEmail');
  if(/WEAK_PASSWORD/.test(c))return q('errPw');
  if(/TOO_MANY/.test(c))return q('errMany');
- if(c=='big')return q('errBig');
+ if(c=='big')return q('errBig');if(c=='removed')return q('errRemoved');if(c=='rulesG')return q('errRulesG');if(c=='errCodeRules')return q('errCodeRules');
  if(c=='rules'||c=='http404')return q('errRules');
  if(c=='sess'||/CREDENTIAL_TOO_OLD|TOKEN_EXPIRED/.test(c))return q('errSess');
  return q('errOther')+c}
@@ -424,19 +427,97 @@ async function run(fn){st.busy=1;st.err='';st.msg='';ui();try{await fn()}catch(e
 const fail=k=>{st.err=q(k);st.msg='';ui()},okMail=m=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m);
 async function enter(kind){const email=(st.email||'').trim();if(!okMail(email))return fail('errEmail');if((st.pw||'').length<8)return fail('errPw');
  await run(async()=>{const j=await authCall(kind,{email,password:st.pw,returnSecureToken:true});
-  acc={email:j.email||email,uid:j.localId,refresh:j.refreshToken,id:j.idToken,exp:Date.now()+(+j.expiresIn||3600)*1000};set(A,J(acc));set(R,'');set(D,S.lots&&S.lots.length?'1':'0');st.pw='';
+  acc={email:j.email||email,uid:j.localId,refresh:j.refreshToken,id:j.idToken,exp:Date.now()+(+j.expiresIn||3600)*1000};set(A,J(acc));set(R,'');set(D,S.lots&&S.lots.length?'1':'0');st.pw='';await loadProfile();
   if(kind=='signUp'){try{await authCall('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:acc.id})}catch(e){}}
   st.msg=q(kind=='signUp'?'okSignup':'okLogin')});
  if(acc)setTimeout(()=>cSync(1),300)}
 async function reset(){const email=(st.email||'').trim();if(!okMail(email))return fail('errEmail');await run(async()=>{await authCall('sendOobCode',{requestType:'PASSWORD_RESET',email});st.msg=q('okReset')})}
 async function restore(){if(!acc||!confirm(q('confRestore')))return;await run(async()=>{const rem=await remote();if(!rem){st.err=q('noCloud');return}pull(rem);st.msg=q('okRestored')})}
-function out(){if(!acc||!confirm(q('confLogout')))return;acc=null;localStorage.removeItem(A);set(R,'');st.msg='';st.err='';ui()}
-async function del(){if(!acc||!confirm(q('confDel')))return;await run(async()=>{const r=await fs('DELETE');if(!r.ok&&r.status!=404)throw er('http'+r.status);await authCall('delete',{idToken:await tok()});acc=null;localStorage.removeItem(A);set(R,'');set(D,'1');st.msg=q('okDeleted')})}
+function out(){if(!acc||!confirm(q('confLogout')))return;acc=null;localStorage.removeItem(A);set(R,'');[GID,GRP,GD,GN,GT,RV,SN,RT].forEach(k=>localStorage.removeItem(k));st.mem=null;st.gsec='';st.msg='';st.err='';ui()}
+async function del(){if(!acc||!confirm(q('confDel')))return;await run(async()=>{if(get(GRP))await leave(1);if(get(GID))await closeG(1);try{await fsp('DELETE','/profiles/'+acc.uid,'',null,1)}catch(e){}const r=await fs('DELETE');if(!r.ok&&r.status!=404)throw er('http'+r.status);await authCall('delete',{idToken:await tok()});acc=null;localStorage.removeItem(A);set(R,'');set(D,'1');st.msg=q('okDeleted')})}
+
+/* ===== Groupes : récepteur et collecteurs ===== */
+const sv=x=>({stringValue:String(x)}),iv=x=>({integerValue:String(x)}),fv=(f,k)=>f&&f[k]?(f[k].stringValue!==undefined?f[k].stringValue:f[k].integerValue):'';
+const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function gen(n){let r='';const a=new Uint8Array(n);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<n;i++)a[i]=Math.random()*256}for(let i=0;i<n;i++)r+=AL[a[i]%32];return r}
+const RC=()=>{try{return JSON.parse(get(RV)||'{}')}catch(e){return{}}};
+function saveRC(c){try{set(RV,J(c))}catch(e){const m={};Object.keys(c).forEach(u=>{const x=Object.assign({},c[u]);delete x.d;m[u]=x});try{set(RV,J(m))}catch(e2){}}}
+async function listDocs(path,qs){let o=[],pt='';for(let i=0;i<10;i++){const r=await fsp('GET',path,'?pageSize=300'+(qs||'')+(pt?'&pageToken='+encodeURIComponent(pt):''),null,1);if(r.status==404)break;if(r.status==403||r.status==401)throw er('rules');if(!r.ok)throw er('http'+r.status);o=o.concat((r.j&&r.j.documents)||[]);pt=r.j&&r.j.nextPageToken;if(!pt)break}return o}
+const setProf=(fields,mask)=>fsp('PATCH','/profiles/'+acc.uid,'?'+mask.map(m=>'updateMask.fieldPaths='+m).join('&'),{fields},1);
+async function loadProfile(){try{const r=await fsp('GET','/profiles/'+acc.uid,'',null,1);if(r.ok){const f=(r.j&&r.j.fields)||{};if(f.gid)set(GID,f.gid.stringValue);else localStorage.removeItem(GID);if(f.grp){set(GRP,f.grp.stringValue);set(GD,'1')}else localStorage.removeItem(GRP);if(f.gname)set(GN,f.gname.stringValue)}}catch(e){}}
+/* collecteur : envoi automatique vers le récepteur */
+async function gpush(gid){const js=J(S);if(js.length>800000)throw er('big');
+ const r=await fsp('PATCH','/groups/'+gid+'/data/'+acc.uid,'?updateMask.fieldPaths=data&updateMask.fieldPaths=savedAt&updateMask.fieldPaths=name&updateMask.fieldPaths=email&updateMask.fieldPaths=lots&updateMask.fieldPaths=device',{fields:{data:sv(js),savedAt:iv(Date.now()),name:sv(get(GN)||acc.email),email:sv(acc.email),lots:iv((S.lots||[]).length),device:sv(dev())}});
+ if(!r.ok)throw er('http'+r.status);set(GD,'0');set(GT,String(Date.now()))}
+async function gSync(manual){const gid=get(GRP);if(!gid)return;if(get(GD)!=='1'&&!manual)return;
+ try{await gpush(gid)}
+ catch(e){if(e.code=='rules'){const r=await fsp('GET','/groups/'+gid+'/members/'+acc.uid,'',null,1);if(r.status==404){[GRP,GD,GN,GT].forEach(k=>localStorage.removeItem(k));try{await setProf({},['grp','gname'])}catch(x){}throw er('removed')}throw er('rulesG')}throw e}}
+async function join(){const raw=(st.gcode||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(raw.length!=16)return fail('errCode');const gid=raw.slice(0,8),sec=raw.slice(8);
+ await run(async()=>{const nm=(st.gname||'').trim()||acc.email;
+  const r=await fsp('PATCH','/groups/'+gid+'/members/'+acc.uid,'?currentDocument.exists=false',{fields:{code:sv(sec),name:sv(nm),email:sv(acc.email),joined:iv(Date.now())}},1);
+  if(r.status==403||r.status==401)throw er('errCodeRules');if(!r.ok&&r.status!=409)throw er('http'+r.status);
+  await setProf({grp:sv(gid),gname:sv(nm)},['grp','gname']);set(GRP,gid);set(GN,nm);set(GD,'1');st.gcode='';st.msg=q('okJoined')});
+ if(get(GRP))setTimeout(()=>cSync(1),300)}
+async function leave(silent){const gid=get(GRP);if(!gid)return;if(!silent&&!confirm(q('confLeave')))return;
+ const f=async()=>{await fsp('DELETE','/groups/'+gid+'/data/'+acc.uid,'',null,1);await fsp('DELETE','/groups/'+gid+'/members/'+acc.uid,'',null,1);await setProf({},['grp','gname']);[GRP,GD,GN,GT].forEach(k=>localStorage.removeItem(k));st.msg=q('okLeft')};
+ if(silent)await f();else await run(f)}
+/* récepteur : création du groupe, réception automatique */
+async function gnew(){if(!acc)return;await run(async()=>{const sec=gen(8);let gid,ok=0;
+ for(let i=0;i<4&&!ok;i++){gid=gen(8);const r=await fsp('PATCH','/groups/'+gid,'?currentDocument.exists=false',{fields:{owner:sv(acc.uid),secret:sv(sec),email:sv(acc.email),created:iv(Date.now())}},1);
+  if(r.ok)ok=1;else if(r.status==403||r.status==401)throw er('rulesG');else if(r.status!=409&&r.status!=400)throw er('http'+r.status)}
+ if(!ok)throw er('http409');
+ await setProf({gid:sv(gid)},['gid']);set(GID,gid);st.gsec=sec;st.msg=q('okGroup')});
+ recvPoll(1)}
+async function ginfo(){const gid=get(GID);if(!gid||!acc)return;try{const r=await fsp('GET','/groups/'+gid,'',null,1);if(r.ok)st.gsec=fv(r.j.fields,'secret');else if(r.status==404){localStorage.removeItem(GID);st.gsec=''}}catch(e){}st.gl=0;ui()}
+async function ncode(){const gid=get(GID);if(!gid||!confirm(q('confNewCode')))return;await run(async()=>{const sec=gen(8);const r=await fsp('PATCH','/groups/'+gid,'?updateMask.fieldPaths=secret',{fields:{secret:sv(sec)}},1);if(!r.ok)throw er(r.status==403?'rulesG':'http'+r.status);st.gsec=sec;st.msg=q('okCode')})}
+async function copyCode(){const code=get(GID)+'-'+st.gsec;try{if(navigator.share){await navigator.share({text:q('gShare')+' '+code});return}}catch(e){if(e&&e.name=='AbortError')return}
+ try{await navigator.clipboard.writeText(code);st.msg=q('okCopied');ui()}catch(e){prompt(q('gYourCode'),code)}}
+async function recvPoll(manual){const gid=get(GID);if(!acc||!ON()||!gid||window.cloudRO||st.rb)return;
+ if(document.getElementById('sp')||!navigator.onLine||(document.hidden&&!manual))return;
+ st.rb=1;if(manual)ui();
+ try{const rc=RC(),dl=await listDocs('/groups/'+gid+'/data','&mask.fieldPaths=savedAt&mask.fieldPaths=lots&mask.fieldPaths=name&mask.fieldPaths=email');
+  for(const d of dl){const u=d.name.split('/').pop();if(!rc[u]||rc[u].rev!==d.updateTime){const r=await fsp('GET','/groups/'+gid+'/data/'+u);if(!r.ok)continue;const f=r.j.fields||{};let dd=null;try{dd=JSON.parse(fv(f,'data'))}catch(e){}
+   rc[u]={n:fv(f,'name'),e:fv(f,'email'),at:+fv(f,'savedAt')||0,l:+fv(f,'lots')||0,rev:r.j.updateTime,d:dd}}}
+  const ml=await listDocs('/groups/'+gid+'/members'),mem=ml.map(d=>({u:d.name.split('/').pop(),n:fv(d.fields,'name'),e:fv(d.fields,'email')}));st.mem=mem;
+  const mi=new Set(mem.map(m=>m.u));Object.keys(rc).forEach(u=>{if(!mi.has(u))delete rc[u]});
+  saveRC(rc);set(RT,String(Date.now()));st.rerr=''}
+ catch(e){st.rerr=(e.code=='net')?'':em(e)}
+ st.rb=0;ui()}
+async function rem(u){const gid=get(GID);if(!gid||!confirm(q('confRemove')))return;await run(async()=>{await fsp('DELETE','/groups/'+gid+'/data/'+u,'',null,1);await fsp('DELETE','/groups/'+gid+'/members/'+u,'',null,1);const c=RC();delete c[u];saveRC(c);st.mem=(st.mem||[]).filter(m=>m.u!=u);st.msg=q('okRemoved')})}
+async function closeG(silent){const gid=get(GID);if(!gid)return;if(!silent&&!confirm(q('confClose')))return;
+ const f=async()=>{const ms=await listDocs('/groups/'+gid+'/members');for(const d of ms){const u=d.name.split('/').pop();await fsp('DELETE','/groups/'+gid+'/data/'+u,'',null,1);await fsp('DELETE','/groups/'+gid+'/members/'+u,'',null,1)}
+  await fsp('DELETE','/groups/'+gid,'',null,1);await setProf({},['gid']);[GID,RV,SN,RT].forEach(k=>localStorage.removeItem(k));st.mem=null;st.gsec='';st.msg=q('okClosed')};
+ if(silent)await f();else await run(f)}
+async function expall(){const gid=get(GID);if(!gid)return;await run(async()=>{await recvPoll(1);const c=RC(),o=[];
+ for(const u of Object.keys(c)){let d=c[u].d;if(!d){const r=await fsp('GET','/groups/'+gid+'/data/'+u);if(r.ok)try{d=JSON.parse(fv(r.j.fields,'data'))}catch(e){}}o.push({id:u,name:c[u].n,email:c[u].e,savedAt:c[u].at,data:d})}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([J({exportedAt:Date.now(),collectors:o})],{type:'application/json'}));a.download='recepteur-TAS-'+today()+'.json';a.click()})}
+/* consultation en lecture seule des données d’un collecteur */
+let snap=null;
+async function view(u){const gid=get(GID);if(!gid)return;const c=RC();let d=c[u]&&c[u].d;const nm=(c[u]&&(c[u].n||c[u].e))||u;
+ if(!d){await run(async()=>{const r=await fsp('GET','/groups/'+gid+'/data/'+u);if(!r.ok)throw er('http'+r.status);try{d=JSON.parse(fv(r.j.fields,'data'))}catch(e){throw er('baddata')}})}
+ if(!d)return;
+ const sn=JSON.parse(get(SN)||'{}');if(c[u]&&c[u].rev){sn[u]=c[u].rev;set(SN,J(sn))}
+ snap=J(S);window.cloudRO=1;const lang=S.lang;Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,d);if(!Array.isArray(S.lots))S.lots=[];if(!S.cur)S.cur='Ar';S.lang=lang;V.lot=null;V.tab='s';
+ let b=document.getElementById('rob');if(!b){b=document.createElement('div');b.id='rob';document.body.appendChild(b)}b.innerHTML='<span>👁️ '+esc(nm)+' — '+q('roRO')+'</span><button onclick="cloud.exit()">'+q('roBack')+'</button>';document.body.classList.add('rob');
+ dr(0);render()}
+function exitRO(){if(!window.cloudRO||!snap)return;const m=JSON.parse(snap);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,m);window.cloudRO=0;snap=null;const b=document.getElementById('rob');if(b)b.remove();document.body.classList.remove('rob');V.lot=null;V.tab='s';render();ui()}
+function gsec(){const gid=get(GID),grp=get(GRP),dis=st.busy?' disabled':'';let h='<h3 style="margin-top:16px">👥 '+q('gTitle')+'</h3>';
+ if(gid){if(!st.gsec&&!st.gl){st.gl=1;ginfo()}
+  const rc=RC(),sn=JSON.parse(get(SN)||'{}'),mem=st.mem||Object.keys(rc).map(u=>({u,n:rc[u].n,e:rc[u].e})),rt=get(RT);
+  h+='<p class=cs>'+q('gRecvOn')+'</p><p class=cs><b>'+q('gYourCode')+'</b></p><p class=cs style="font-size:20px;font-weight:800;letter-spacing:1px;word-break:break-all;user-select:all">'+(st.gsec?esc(gid+'-'+st.gsec):'…')+'</p><button class="btn b2" onclick="cloud.copy()">'+q('gCopy')+'</button><button class="btn b2" style="margin-top:8px" onclick="cloud.ncode()"'+dis+'>'+q('gNewCode')+'</button>'+
+  '<p class=cs style="margin-top:12px"><b>'+q('gCollectors')+' ('+mem.length+')</b></p><p class=cs>'+q('gLastRecv')+' '+(rt?new Date(+rt).toLocaleString('fr-FR'):q('never'))+'</p>';
+  if(!mem.length)h+='<p class=cs>'+q('gNone')+'</p>';
+  mem.forEach(m=>{const c=rc[m.u],nw=c&&c.rev&&sn[m.u]!==c.rev;h+='<div class=cs style="border:1px solid #cfd8cf;border-radius:10px;padding:8px;margin:6px 0"><b>'+esc(m.n||m.e||m.u)+'</b>'+(nw?' <span style="color:#c0392b;font-weight:700">• '+q('gNew')+'</span>':'')+'<br>'+(c?esc(c.l)+' '+q('gLots')+' — '+new Date(c.at).toLocaleString('fr-FR'):'—')+'<div class=g2 style="margin-top:6px"><button class=btn onclick="cloud.view(\''+m.u+'\')"'+(c?'':' disabled')+'>'+q('gView')+'</button><button class="btn b2" onclick="cloud.rem(\''+m.u+'\')"'+dis+'>'+q('gRemove')+'</button></div></div>'});
+  h+='<button class="btn b2" onclick="cloud.poll()"'+dis+'>'+q('gPollNow')+'</button><button class="btn b2" style="margin-top:8px" onclick="cloud.expall()"'+dis+'>'+q('gExport')+'</button><button class="btn b2" style="margin-top:8px;color:var(--rd)" onclick="cloud.close()"'+dis+'>'+q('gClose')+'</button>';
+  if(st.rerr)h+='<p class=cs style="color:var(--rd)">'+esc(st.rerr)+'</p>'}
+ else if(grp){h+='<p class=cs>'+q('gCollOn')+'</p><p class=cs>'+q('gLastSend')+' '+(get(GT)?new Date(+get(GT)).toLocaleString('fr-FR'):q('never'))+'</p><button class="btn b2" onclick="cloud.leave()"'+dis+'>'+q('gLeave')+'</button>'}
+ else{h+='<p class=cs>'+q('gIntro')+'</p><button class=btn onclick="cloud.gnew()"'+dis+'>'+q('gBecomeRecv')+'</button><p class=cs style="margin-top:12px"><b>'+q('gJoinTitle')+'</b></p><label>'+q('gCode')+'</label><input value="'+esc(st.gcode||'')+'" autocapitalize=characters oninput="cloud.gc(this.value)"><label>'+q('gName')+'</label><input value="'+esc(st.gname||'')+'" oninput="cloud.gn(this.value)"><button class="btn b2" style="margin-top:8px" onclick="cloud.join()"'+dis+'>'+q('gJoin')+'</button>'}
+ return h}
 const msgs=()=>(st.err?'<p class=cs style="color:var(--rd);font-weight:600">'+esc(st.err)+'</p>':'')+(st.msg?'<p class=cs style="color:var(--g2);font-weight:600">'+esc(st.msg)+'</p>':'');
 function section(){let h='<h3>☁️ '+q('title')+'</h3>';if(!ON())return h+'<p class=cs>'+q('notcfg')+'</p>';
  if(acc){const dirty=get(D)==='1',last=get(T0),dis=st.busy?' disabled':'';
   h+='<p class=cs><b>'+q('connected')+'</b> '+esc(acc.email)+'</p><p class=cs>'+q('last')+' '+(last?new Date(+last).toLocaleString('fr-FR'):q('never'))+'</p><p class=cs>'+(st.busy?q('busy'):!navigator.onLine?q('offline'):dirty?q('pending'):q('uptodate'))+'</p>'+msgs()+
-  '<button class=btn onclick="cloud.sync(1)"'+dis+'>'+q('saveNow')+'</button><button class="btn b2" style="margin-top:8px" onclick="cloud.restore()"'+dis+'>'+q('restore')+'</button><button class="btn b2" style="margin-top:8px" onclick="cloud.out()">'+q('logout')+'</button><button class="btn b2" style="margin-top:8px;color:var(--rd)" onclick="cloud.del()"'+dis+'>'+q('delAll')+'</button>'}
+  '<button class=btn onclick="cloud.sync(1)"'+dis+'>'+q('saveNow')+'</button><button class="btn b2" style="margin-top:8px" onclick="cloud.restore()"'+dis+'>'+q('restore')+'</button><button class="btn b2" style="margin-top:8px" onclick="cloud.out()">'+q('logout')+'</button><button class="btn b2" style="margin-top:8px;color:var(--rd)" onclick="cloud.del()"'+dis+'>'+q('delAll')+'</button>'+gsec()}
  else{const dis=st.busy?' disabled':'';
   h+='<p class=cs>'+q('intro')+'</p><label>'+q('email')+'</label><input type=email autocomplete=email value="'+esc(st.email)+'" oninput="cloud.em(this.value)"><label>'+q('pw')+'</label><input type=password autocomplete=current-password value="'+esc(st.pw)+'" oninput="cloud.pw(this.value)">'+msgs()+
   '<div class=g2 style="margin-top:8px"><button class=btn onclick="cloud.enter(\'signInWithPassword\')"'+dis+'>'+q('login')+'</button><button class="btn b2" onclick="cloud.enter(\'signUp\')"'+dis+'>'+q('signup')+'</button></div><button class="btn b2" style="margin-top:8px" onclick="cloud.reset()"'+dis+'>'+q('forgot')+'</button>'}
@@ -446,11 +527,12 @@ function chip(){const lg=$('#hd .lg');if(!lg)return;let b=$('#cchip');if(!b){b=d
 function ui(){chip();const e=$('#cld');if(e&&$('#ov').classList.contains('on'))e.innerHTML=section()}
 const _dw=drawer;drawer=function(){const h=_dw(),m='<h3>🧰',i=h.indexOf(m),s='<div id=cld>'+section()+'</div>';return i<0?h+s:h.slice(0,i)+s+h.slice(i)};
 const _rd=render;render=function(){_rd.apply(this,arguments);chip()};
-window.cloudDirty=()=>{set(D,'1');if(acc&&ON()){clearTimeout(tmr);tmr=setTimeout(()=>cSync(0),4000)}ui()};
-window.cloud={sync:cSync,enter,reset,restore,out,del,em:v=>{st.email=v},pw:v=>{st.pw=v}};
-const sty=document.createElement('style');sty.textContent='.cs{font-size:13px;margin:6px 0}#cchip{font-size:17px!important}#cmod{position:fixed;inset:0;background:#000a;z-index:100001;display:flex;align-items:center;justify-content:center;padding:18px}.cbox{background:#fff;border-radius:14px;padding:16px;max-width:380px;width:100%}.cbox .btn{margin-top:8px}.cbox p{font-size:14px}';document.head.appendChild(sty);
-addEventListener('online',()=>{ui();cSync(0)});addEventListener('offline',ui);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&acc&&Date.now()-lastTry>60000)cSync(0)});
+window.cloudDirty=()=>{set(D,'1');if(get(GRP))set(GD,'1');if(acc&&ON()){clearTimeout(tmr);tmr=setTimeout(()=>cSync(0),4000)}ui()};
+window.cloud={sync:cSync,enter,reset,restore,out,del,em:v=>{st.email=v},pw:v=>{st.pw=v},gnew,join,leave:()=>leave(0),copy:copyCode,ncode,view,rem,exit:exitRO,poll:()=>recvPoll(1),expall,close:()=>closeG(0),gc:v=>{st.gcode=v},gn:v=>{st.gname=v}};
+const sty=document.createElement('style');sty.textContent='.cs{font-size:13px;margin:6px 0}#cchip{font-size:17px!important}#cmod{position:fixed;inset:0;background:#000a;z-index:100001;display:flex;align-items:center;justify-content:center;padding:18px}.cbox{background:#fff;border-radius:14px;padding:16px;max-width:380px;width:100%}.cbox .btn{margin-top:8px}.cbox p{font-size:14px}';sty.textContent+='#rob{position:fixed;top:0;left:0;right:0;z-index:99990;background:#c8a24a;color:#1d2b21;padding:8px 12px;font:600 14px system-ui,sans-serif;display:flex;justify-content:space-between;align-items:center}#rob button{background:#17402a;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:700}body.rob{padding-top:44px}body.rob #hd{top:44px}';document.head.appendChild(sty);
+addEventListener('online',()=>{ui();cSync(0);recvPoll(0)});addEventListener('offline',ui);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&acc&&Date.now()-lastTry>60000)cSync(0);if(!document.hidden)recvPoll(0)});
 chip();if(acc)cSync(0);
+setInterval(()=>{if(get(GID))recvPoll(0)},45000);(function sr(){if(document.getElementById('sp'))return setTimeout(sr,2000);if(acc&&get(GID))recvPoll(0)})();
 }catch(e){try{console.error('cloud',e)}catch(_){}}})();
 </script></body></html>
